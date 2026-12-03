@@ -99,6 +99,8 @@
     <string name="favor">收藏</string>
     <string name="clear_database">清空数据库</string>
     <string name="clear_database_title">确定要清空所有数据库？</string>
+    <string name="confirm_play">结束初始化，强制播放</string>
+    <string name="confirm_play_support_text">注意：播放第一个视频需等待30s多，请耐心等待</string>
 
 
 </resources>

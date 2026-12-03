@@ -10,5 +10,6 @@ object DataStoreKey {
 
     val videoFormat= stringSetPreferencesKey("videoFormat")
     val themeMode= stringPreferencesKey("themeMode")
+    val firstPlay= booleanPreferencesKey("firstPlay")
 
 }

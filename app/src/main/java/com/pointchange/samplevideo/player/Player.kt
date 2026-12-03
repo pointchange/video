@@ -1,10 +1,9 @@
 package com.pointchange.samplevideo.player
 
 import android.content.Context
-import android.os.SystemClock
+import android.net.Uri
 import android.util.Log
-import android.view.SurfaceView
-import androidx.core.net.toUri
+import com.pointchange.samplevideo.R
 import com.pointchange.samplevideo.database.CurrentState
 import com.pointchange.samplevideo.database.ScreenState
 import com.pointchange.samplevideo.database.SettingState
@@ -14,10 +13,11 @@ import com.pointchange.samplevideo.database.VideoRepository
 import com.pointchange.samplevideo.database.queue.PlayList
 import com.pointchange.samplevideo.database.subTitle.SubTitleEntity
 import com.pointchange.samplevideo.database.subTitle.SubTitleRepository
+import com.pointchange.samplevideo.datastore.DataStoreProvider
 import com.pointchange.samplevideo.ui.nav.Navigation3Manager
-import com.pointchange.samplevideo.utils.resolver.MediaInfo
 import com.pointchange.samplevideo.utils.resolver.MediaResolver
 import com.pointchange.samplevideo.utils.san.Scanner
+import com.pointchange.samplevideo.utils.util.CopyFile
 import com.pointchange.samplevideo.utils.util.shareMultipleFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +72,11 @@ object Player {
     private var isSurface = false
     private var isMedia = false
     private var isRequestPlay = false
+
+    private val _firstPlay = MutableStateFlow(DefaultValue.FIRST_PLAY)
+    val firstPlay = _firstPlay.asStateFlow()
+    private var publicMovie = ""
+    fun getPublicMovie():String=publicMovie
     private val voutVLCEvent = object : IVLCVout.Callback {
         override fun onSurfacesCreated(p0: IVLCVout?) {
             isSurface = true
@@ -114,6 +119,16 @@ object Player {
             }
 
             MediaPlayer.Event.Playing -> {
+                if (_firstPlay.value) {
+                    scope.launch {
+                        DataStoreProvider.INSTANCE.setFirstPlay(false)
+                        CopyFile.clear(publicMovie)
+                    }
+                    setFirstPlay(false)
+                    pause()
+                    stop()
+                    return
+                }
 
 //                if (updateSubTitleStyle) {
 //                    player.time = playingPositionMs
@@ -138,6 +153,8 @@ object Player {
                         duration = player.length,
                     )
                 }
+
+
                 startPlayingSave()
             }
 
@@ -223,6 +240,29 @@ object Player {
         player.vlcVout.removeCallback(voutVLCEvent)
         player.detachViews()
         currentLayout = null
+    }
+
+    fun playTest(path: String) {
+        player.play(path)
+        player.volume = 0
+    }
+
+    fun playTest(path: Uri) {
+        player.play(path)
+        player.volume = 0
+    }
+
+    fun playTest(context: Context) {
+        scope.launch {
+            CopyFile.write(context, R.raw.tiny_placeholder, "tiny_placeholder.mp4")?.let {
+                publicMovie = it
+                withContext(Dispatchers.Main) {
+                    player.play(it)
+                    player.volume = 0
+                }
+            }
+
+        }
     }
 
     fun prepare(videoEntity: VideoEntity, index: Int) {
@@ -564,4 +604,8 @@ object Player {
     }
 
     fun getVlcVout(): IVLCVout = player.vlcVout
+
+    fun setFirstPlay(firstPlay: Boolean) {
+        _firstPlay.value = firstPlay
+    }
 }

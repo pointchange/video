@@ -5,13 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.media.AudioManager
 import android.provider.Settings
-import android.util.Log
-import android.view.SurfaceHolder
-import android.view.SurfaceView
 import android.view.WindowManager
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -45,9 +40,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,13 +48,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -72,8 +63,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
-import coil3.request.Disposable
 import com.pointchange.samplevideo.R
 import com.pointchange.samplevideo.database.ScreenState
 import com.pointchange.samplevideo.database.queue.PlayList
@@ -94,7 +83,6 @@ import com.pointchange.samplevideo.ui.theme.ext
 import com.pointchange.samplevideo.utils.DataContainer
 import com.pointchange.samplevideo.utils.util.toFormatTime
 import kotlinx.coroutines.delay
-import org.videolan.libvlc.interfaces.IVLCVout
 import org.videolan.libvlc.util.VLCVideoLayout
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -492,7 +480,7 @@ fun PlayerScreen() {
                                 repeat(2) {
                                     IconButton(
                                         onClick = {
-                                            Player.setScreenState(DefaultValue.SCREENSTATE)
+                                            Player.setScreenState(DefaultValue.SCREEN_STATE)
                                             Player.setLocked(false)
                                         },
                                         modifier = Modifier.padding(horizontal = MaterialTheme.ext.spacing.medium)

@@ -18,6 +18,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -121,127 +122,130 @@ fun Home() {
 //        }
 //    }
     var showBottomSheet by remember { mutableStateOf(BottomSheetState.NULL) }
+    val firstPlay by Player.firstPlay.collectAsStateWithLifecycle()
+    Scaffold(
+        topBar = {
+            SearchBar(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { traversalIndex = 0f }
+                    .padding(if (searchBarExpanded) 0.dp else MaterialTheme.ext.spacing.medium),
+                inputField = {
+                    val searchBarLeadingIconList = listOf(
+                        DataContainer(R.string.search, R.drawable.baseline_search_24) {
 
-        Scaffold(
-            topBar = {
-                SearchBar(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics { traversalIndex = 0f }
-                        .padding(if (searchBarExpanded) 0.dp else MaterialTheme.ext.spacing.medium),
-                    inputField = {
-                        val searchBarLeadingIconList = listOf(
-                            DataContainer(R.string.search, R.drawable.baseline_search_24) {
+                        },
+                        DataContainer(R.string.back, R.drawable.baseline_arrow_back_24) {
+                            searchBarExpanded = false
+                        },
+                    )
 
-                            },
-                            DataContainer(R.string.back, R.drawable.baseline_arrow_back_24) {
-                                searchBarExpanded = false
-                            },
-                        )
-
-                        val searchBarTrailingIconList = listOf(
-                            DataContainer(R.string.settings, R.drawable.round_settings_24) {
-                                showBottomSheet = BottomSheetState.SETTINGS
-                            },
-                            DataContainer(R.string.clear, R.drawable.baseline_close_24) {
-                                ObserveData.setQuery()
-                            },
-                        )
-                        SearchBarDefaults.InputField(
-                            query = query,
-                            onQueryChange = { ObserveData.setQuery(it) },
-                            onSearch = {
-                                searchBarExpanded = false
-                            },
-                            expanded = searchBarExpanded,
-                            onExpandedChange = { searchBarExpanded = it },
-                            placeholder = { Text(text = stringResource(R.string.search)) },
-                            leadingIcon = {
-                                val searchBarLeadingIconState =
-                                    if (searchBarExpanded) searchBarLeadingIconList.last() else searchBarLeadingIconList.first()
-                                SearchBarIconButton(searchBarLeadingIconState)
-                            },
-                            trailingIcon = {
-                                if (searchBarExpanded) {
-                                    SearchBarIconButton(
-                                        searchBarTrailingIconList.last(),
-                                        show = query.isNotEmpty()
-                                    )
-                                } else {
-                                    SearchBarIconButton(searchBarTrailingIconList.first())
-                                }
-                            }
-                        )
-                    },
-                    expanded = searchBarExpanded,
-                    onExpandedChange = { searchBarExpanded = it },
-                ) {
-                    val searchResult = ObserveData.searchResult.collectAsLazyPagingItems()
-                    when (searchResult.loadState.refresh) {
-                        is LoadState.Error -> {
-                            ColumnMaxSizeCenter {
-                                Icon(
-                                    painterResource(R.drawable.baseline_error_24),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error
+                    val searchBarTrailingIconList = listOf(
+                        DataContainer(R.string.settings, R.drawable.round_settings_24) {
+                            showBottomSheet = BottomSheetState.SETTINGS
+                        },
+                        DataContainer(R.string.clear, R.drawable.baseline_close_24) {
+                            ObserveData.setQuery()
+                        },
+                    )
+                    SearchBarDefaults.InputField(
+                        query = query,
+                        onQueryChange = { ObserveData.setQuery(it) },
+                        onSearch = {
+                            searchBarExpanded = false
+                        },
+                        expanded = searchBarExpanded,
+                        onExpandedChange = { searchBarExpanded = it },
+                        placeholder = { Text(text = stringResource(R.string.search)) },
+                        leadingIcon = {
+                            val searchBarLeadingIconState =
+                                if (searchBarExpanded) searchBarLeadingIconList.last() else searchBarLeadingIconList.first()
+                            SearchBarIconButton(searchBarLeadingIconState)
+                        },
+                        trailingIcon = {
+                            if (searchBarExpanded) {
+                                SearchBarIconButton(
+                                    searchBarTrailingIconList.last(),
+                                    show = query.isNotEmpty()
                                 )
-                                Text(
-                                    text = stringResource(R.string.error),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.error
-                                )
+                            } else {
+                                SearchBarIconButton(searchBarTrailingIconList.first())
                             }
                         }
-
-                        LoadState.Loading -> {
-                            ColumnMaxSizeCenter {
-                                CircularProgressIndicator()
-                            }
-                        }
-
-                        is LoadState.NotLoading -> {
-                            VideoList(list = searchResult.itemSnapshotList.items)
+                    )
+                },
+                expanded = searchBarExpanded,
+                onExpandedChange = { searchBarExpanded = it },
+            ) {
+                val searchResult = ObserveData.searchResult.collectAsLazyPagingItems()
+                when (searchResult.loadState.refresh) {
+                    is LoadState.Error -> {
+                        ColumnMaxSizeCenter {
+                            Icon(
+                                painterResource(R.drawable.baseline_error_24),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                            Text(
+                                text = stringResource(R.string.error),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.error
+                            )
                         }
                     }
-                }
-            },
-            bottomBar = {
-                val list = listOf(
-                    DataContainer(R.string.video_view, R.drawable.baseline_movie_24) {
-                        Navigation3Manager.bottomNavigate(BottomRoute.HOME)
-                    },
-                    DataContainer(R.string.playlist, R.drawable.round_playlist_play_24) {
-                        Navigation3Manager.bottomNavigate(BottomRoute.PLAYLIST)
-                    },
-                )
-                var selectedDestination by rememberSaveable { mutableIntStateOf(0) }
-                NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
-                    list.forEachIndexed { index, container ->
-                        NavigationBarItem(
-                            selected = selectedDestination == index,
-                            onClick = {
-                                container.handle()
-                                selectedDestination = index
-                            },
-                            icon = {
-                                Icon(painterResource(container.icon), contentDescription = null)
-                            },
-                            label = {
-                                Text(text = stringResource(container.text))
-                            }
-                        )
+
+                    LoadState.Loading -> {
+                        ColumnMaxSizeCenter {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    is LoadState.NotLoading -> {
+                        VideoList(list = searchResult.itemSnapshotList.items)
                     }
                 }
             }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .padding(paddingValues)
-                    .fillMaxSize()
-            ) {
-                BottomNav3()
+        },
+        bottomBar = {
+            val list = listOf(
+                DataContainer(R.string.video_view, R.drawable.baseline_movie_24) {
+                    Navigation3Manager.bottomNavigate(BottomRoute.HOME)
+                },
+                DataContainer(R.string.playlist, R.drawable.round_playlist_play_24) {
+                    Navigation3Manager.bottomNavigate(BottomRoute.PLAYLIST)
+                },
+            )
+            var selectedDestination by rememberSaveable { mutableIntStateOf(0) }
+            NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
+                list.forEachIndexed { index, container ->
+                    NavigationBarItem(
+                        selected = selectedDestination == index,
+                        onClick = {
+                            container.handle()
+                            selectedDestination = index
+                        },
+                        icon = {
+                            Icon(painterResource(container.icon), contentDescription = null)
+                        },
+                        label = {
+                            Text(text = stringResource(container.text))
+                        }
+                    )
+                }
             }
         }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+        ) {
+            if (firstPlay) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            BottomNav3()
+        }
+    }
 
 
 

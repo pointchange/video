@@ -44,18 +44,25 @@ android {
             keyPassword = properties.getProperty("ALIAS_PASSWORD")
         }
     }
+
     buildTypes {
         release {
-//            optimization {
+            optimization {
 //                enable = false
-//            }
+                enable = true
+                isDebuggable = false
+            }
+
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = true
-            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            optimization {
+                enable = false
+            }
         }
     }
     compileOptions {
@@ -64,11 +71,6 @@ android {
     }
     buildFeatures {
         compose = true
-    }
-    packaging {
-        jniLibs {
-            useLegacyPackaging = true
-        }
     }
 }
 
@@ -89,8 +91,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    implementation("org.videolan.android:libvlc-all:3.7.5")
-//    implementation(files("libs/libvlc-all-3.7.5.aar"))
+//    implementation("org.videolan.android:libvlc-all:3.7.5")
+    implementation(files("libs/libvlc-all-3.7.5.aar"))
     // Source: https://mvnrepository.com/artifact/org.videolan.android/libvlc-all
 //    implementation("org.videolan.android:libvlc-all:3.7.8")
 

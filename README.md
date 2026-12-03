@@ -45,6 +45,8 @@ this project uses libvlc-android licensed under the LGPLv2.1 or later.
 全部由 **发布 - 订阅** 模式来处理响应。使用kotlin flow 和 object 单例来处理，compose只负责ui展示，去除viewmodel。还是以单向数据流的形式作为开发模式。
 
 问题：目前最大的bug是：首次安装首次播放需要等待 **30s 多**，后续基本上秒播放。不知道是 libvlc 的问题还是 设计播放顺序出问题？？
+
+暂时解决方案：在首次安装首次播放，扫描的时间，加上强制等待加载30s ，不用在播放页等待30s ，从而提升用户体验。
 ## 开源协议
 
 ```text

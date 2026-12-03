@@ -26,7 +26,8 @@ enum class VideoAspectMode(@param:StringRes val title: Int, val scaleType: Media
 object DefaultValue {
     const val SPEED = 1.0f
     const val TIMER = 0L
-    val SCREENSTATE: ScreenState = ScreenState.AUTO
+    val SCREEN_STATE: ScreenState = ScreenState.AUTO
+    const val FIRST_PLAY = true
 }
 
 data class CurrentUIState(

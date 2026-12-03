@@ -10,3 +10,15 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# VLC 基础 keep
+-keep class org.videolan.libvlc.** { *; }
+-keep class org.videolan.libvlc.interfaces.** { *; }
+-keepclassmembers class org.videolan.libvlc.* {
+    <methods>;
+    <fields>;
+}
+# 避免 R8 抹掉 native 方法
+-keepclasseswithmembernames class * {
+    native <methods>;
+}

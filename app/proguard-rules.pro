@@ -1,7 +1,16 @@
--keep class org.videolan.libvlc.**{*;}
+#-keep class org.videolan.libvlc.**{*;}
+#
+#-keepclasseswithmembernames,includedescriptorclasses class *{
+#native <methods>;
+#}
+#
+#-keepattributes Signature,InnerClasses,EnclosingMethod,AnnotationDefault
 
--keepclasseswithmembernames,includedescriptorclasses class *{
-native <methods>;
-}
+#-keep class org.videolan.libvlc.**{*;}
+#
+#-keepclasseswithmembernames class *{
+#native <methods>;
+#}
+#
+#-keepattributes Signature,InnerClasses,EnclosingMethod,AnnotationDefault
 
--keepattributes Signature,InnerClasses,EnclosingMethod,AnnotationDefault

@@ -9,6 +9,7 @@ import com.pointchange.samplevideo.database.queue.PlaylistRepository
 import com.pointchange.samplevideo.database.subTitle.SubTitleRepository
 import com.pointchange.samplevideo.datastore.DataStoreProvider
 import com.pointchange.samplevideo.player.Core
+import com.pointchange.samplevideo.player.Player
 import com.pointchange.samplevideo.ui.theme.ThemeManager
 import com.pointchange.samplevideo.utils.san.Scanner
 import com.pointchange.samplevideo.utils.util.AppData
@@ -39,6 +40,8 @@ class App : Application() {
             Scanner.setScanExtensions(formats)
             val themeMode = DataStoreProvider.INSTANCE.getThemeMode().first()
             ThemeManager.init(themeMode)
+            val firstPlay = DataStoreProvider.INSTANCE.getFirstPlay().first()
+            Player.setFirstPlay(firstPlay)
         }
     }
 }

@@ -60,7 +60,7 @@ fun requestAllFileAccessPermission(context: Context) {
     }
     try {
         val intent = Intent(
-            Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION,
+            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
             "package:${context.packageName}".toUri()
         )
         context.startActivity(intent)

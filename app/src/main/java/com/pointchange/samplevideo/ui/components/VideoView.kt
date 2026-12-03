@@ -3,6 +3,7 @@ package com.pointchange.samplevideo.ui.components
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
@@ -221,6 +222,8 @@ fun VideoView(): Unit {
 
                 else -> {
                     ColumnMaxSizeCenter {
+                        val firstPlay by Player.firstPlay.collectAsStateWithLifecycle()
+
                         if (scanProgress.isOpen) {
                             ListItem(
                                 headlineContent = {
@@ -231,7 +234,12 @@ fun VideoView(): Unit {
                                 }
                             )
                         }
-                        Button(onClick = { Player.scanAndSaveInDatabase() }) {
+                        Button(onClick = {
+                            Player.scanAndSaveInDatabase()
+                            if(firstPlay){
+                                Player.playTest(context)
+                            }
+                        }) {
                             Text(text = stringResource(R.string.local_scan))
                         }
                     }

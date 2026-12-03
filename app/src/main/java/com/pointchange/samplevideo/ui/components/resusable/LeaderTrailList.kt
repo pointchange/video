@@ -1,5 +1,6 @@
 package com.pointchange.samplevideo.ui.components.resusable
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pointchange.samplevideo.database.VideoEntity
@@ -40,6 +42,8 @@ fun LeaderTrailList(
 ) {
     val currentState by Player.currentState.collectAsStateWithLifecycle()
     val textAndIconColor = LocalTextStyle.current.color
+    val firstPlay by Player.firstPlay.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val itemModifier: (path: String) -> Modifier = {
         if (isActive) {
             if (currentState.path == it) {
@@ -65,7 +69,14 @@ fun LeaderTrailList(
             Row(
                 modifier = Modifier
                     .then(itemModifier(item.path))
-                    .clickable { itemsOnClick(item, index) }
+                    .clickable {
+                        if (firstPlay) {
+                            Toast.makeText(context, "正在初始化，耐心等待...", Toast.LENGTH_SHORT)
+                                .show()
+                            return@clickable
+                        }
+                        itemsOnClick(item, index)
+                    }
                     .fillMaxWidth()
                     .height(100.dp)
                     .padding(

@@ -8,7 +8,7 @@ import org.videolan.libvlc.MediaPlayer
 
 object Core {
     val args = arrayListOf(
-        "--no-drop-late-frames",
+//        "--no-drop-late-frames",
         "--avcodec-hw=any",
         "--file-caching=1000",
         "--no-video-title-show",

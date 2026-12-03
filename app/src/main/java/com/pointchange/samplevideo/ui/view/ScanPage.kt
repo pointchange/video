@@ -1,5 +1,6 @@
 package com.pointchange.samplevideo.ui.view
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
@@ -38,6 +39,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,6 +94,8 @@ fun ScanPage() {
             scanBottomSheetState = ScanBottomSheetState.FILTER_FOLDER
         },
     )
+    val context = LocalContext.current
+    val firstPlay by Player.firstPlay.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -246,6 +250,11 @@ fun ScanPage() {
                             PathItem(
                                 item = item.path, modifier = Modifier
                                     .clickable {
+                                        if (firstPlay) {
+                                            Toast.makeText(context, "正在初始化，耐心等待...", Toast.LENGTH_SHORT)
+                                                .show()
+                                            return@clickable
+                                        }
                                         Player.justPlay(item.path)
                                         PlayList.clearAndAddAll(scanProgress.parsedResult)
                                         Navigation3Manager.navigate(Route.PlayerScreen)
